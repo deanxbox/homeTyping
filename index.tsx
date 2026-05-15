@@ -11,7 +11,7 @@ import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import definePlugin, { OptionType } from "@utils/types";
 import { findComponentByCodeLazy, findStoreLazy } from "@webpack";
-import { ChannelStore, createRoot, React, RelationshipStore, TypingStore, UserGuildSettingsStore, UserStore, useStateFromStores } from "@webpack/common";
+import { ChannelStore, createRoot, NavigationRouter, React, RelationshipStore, TypingStore, UserGuildSettingsStore, UserStore, useStateFromStores } from "@webpack/common";
 
 const cl = classNameFactory("vc-home-typing-");
 
@@ -150,6 +150,11 @@ function getPingTitle() {
     return currentUser?.username ? `@${currentUser.username}` : "HomeTyping";
 }
 
+function jumpToChannel(channelId: string) {
+    const channel = ChannelStore.getChannel(channelId);
+    NavigationRouter.transitionTo(`/channels/${channel?.guild_id ?? "@me"}/${channelId}`);
+}
+
 function trackTyping(channelId: string, userId: string) {
     if (!isPrivateChannel(channelId) || userId === getCurrentUserId()) return;
 
@@ -190,7 +195,8 @@ function maybeShowTypingNotifications(channelId: string, userId: string) {
         title: `${getPingTitle()} · ${getUserLabel(userId)} is typing`,
         body: getDmLocation(channelId),
         icon: getAvatarUrl(userId),
-        color: "var(--brand-500)"
+        color: "var(--brand-500)",
+        onClick: () => jumpToChannel(channelId)
     });
 }
 
